@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151614">
+  <meta name="description" content="ZLUX is an independent lighting studio making portable lamps that change the way a room feels.">
+  <title>ZLUX® — Light changes everything</title>
+  <link rel="icon" href="/studio/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script src="/studio/studio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <a class="wordmark" href="#top" aria-label="ZLUX home">ZLUX<sup>®</sup></a>
+    <nav aria-label="Main navigation">
+      <a href="#objects">Objects</a>
+      <a href="#studio">Studio</a>
+    </nav>
+    <a class="header-link" href="#objects"><span class="status-dot"></span> Field Series</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <picture class="hero-media">
+        <source media="(max-width: 700px)" srcset="/studio/hero-mobile.webp">
+        <img src="/studio/hero.webp" alt="The A01 Halo lamp casting citron light across a basalt plinth" width="1672" height="941" fetchpriority="high">
+      </picture>
+      <div class="hero-content">
+        <p class="kicker"><span class="status-dot"></span> Independent lighting studio</p>
+        <h1 id="hero-title"><span>Light changes</span> <span>everything<span class="period">.</span></span></h1>
+        <p class="hero-description">Portable lighting for rooms in motion.</p>
+        <a class="button button-accent" href="#objects">Explore the collection</a>
+      </div>
+      <div class="hero-caption"><span>A01 / Halo</span><span>Field Series</span></div>
+    </section>
+
+    <section class="intro page-pad" aria-labelledby="intro-title">
+      <p class="kicker section-label"><span class="status-dot"></span> The Field Series</p>
+      <div>
+        <h2 id="intro-title" class="display">Make the room <em>yours.</em></h2>
+        <p>Move the light and the room changes with it. The Field Series is a collection of rechargeable objects for wherever the evening takes you, from the drawing table to dinner outside.</p>
+      </div>
+    </section>
+
+    <section id="objects" class="objects page-pad" aria-labelledby="objects-title">
+      <div class="section-bar">
+        <h2 id="objects-title" class="kicker">The collection</h2>
+        <span class="counter" id="object-counter" aria-hidden="true">01 / 03</span>
+      </div>
+      <div class="object-layout">
+        <figure class="object-visual" id="object-visual">
+          <img src="/studio/halo.webp" alt="Black aluminum Halo table lamp with its citron glow" width="722" height="724" loading="lazy">
+          <figcaption id="object-caption">A01 / Citron</figcaption>
+        </figure>
+        <div class="object-controls">
+          <div class="object-nav" role="group" aria-label="Select an object">
+            <button class="object-option" type="button" data-object="0" aria-pressed="true"><span>A01</span>Halo<span class="option-dot"></span></button>
+            <button class="object-option" type="button" data-object="1" aria-pressed="false"><span>A02</span>Linea<span class="option-dot"></span></button>
+            <button class="object-option" type="button" data-object="2" aria-pressed="false"><span>A03</span>Relay<span class="option-dot"></span></button>
+          </div>
+          <div class="object-copy" aria-live="polite">
+            <p class="kicker" id="object-type">Portable table lamp</p>
+            <h3 id="object-name">Halo</h3>
+            <p id="object-description">A low pool of light under a spun-aluminum shade. Made for long dinners, bedside reading, and the first quiet hour of the day.</p>
+            <div class="object-actions">
+              <button type="button" class="button button-outline" id="open-details">View specifications</button>
+              <span id="object-price">$240</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="afterimage" aria-labelledby="afterimage-title">
+      <div class="afterimage-copy page-pad">
+        <p class="kicker section-label"><span class="status-dot"></span> The Afterimage Series</p>
+        <div>
+          <h2 id="afterimage-title" class="display">Light on <em>the wall.</em></h2>
+          <p>Two slip-cast ceramic sconces for spaces that need a quieter source. Each is glazed by hand in chalk white and casts its light back onto the wall.</p>
+        </div>
+      </div>
+      <figure class="afterimage-visual">
+        <img src="/studio/afterimage.webp" alt="Two chalk ceramic wall sconces casting indirect light on limewashed plaster" width="1550" height="872" loading="lazy">
+        <figcaption><span>B02 / Ledge</span><span>B01 / Orbit</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="studio" class="studio" aria-labelledby="studio-title">
+      <div class="studio-image">
+        <img src="/studio/studio.webp" alt="A designer testing the dimmer on a ZLUX lamp in the workshop" width="1280" height="853" loading="lazy">
+      </div>
+      <div class="studio-copy">
+        <p class="kicker"><span class="status-dot"></span> About the studio</p>
+        <h2 id="studio-title" class="display">Good light.<br><em>Less hardware.</em></h2>
+        <p>ZLUX began with a simple problem. Our first shared studio had one working outlet and too many dark corners. We started making lamps we could carry between workbenches. The prototypes kept following us home.</p>
+        <p>That habit still guides the studio. A useful lamp should feel good in the hand, dim at the source, and have parts you can replace when they wear out.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer page-pad">
+    <div><a class="wordmark" href="#top" aria-label="ZLUX home">ZLUX<sup>®</sup></a><p>Independent lighting studio.</p></div>
+    <nav aria-label="Footer navigation"><a href="#objects">Objects</a><a href="#studio">Studio</a><a href="#top">Back to top</a></nav>
+    <p class="footer-note">ZLUX is a fictional design studio.</p>
+  </footer>
+
+  <dialog id="details" aria-labelledby="detail-title">
+    <div class="dialog-content">
+      <form method="dialog"><button class="close-button" aria-label="Close specifications" autofocus>×</button></form>
+      <p class="kicker" id="detail-code"></p>
+      <h2 id="detail-title"></h2>
+      <dl id="detail-list"></dl>
+    </div>
+  </dialog>
+</body>
+</html>
