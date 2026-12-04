@@ -1,6 +1,6 @@
 # FORMÉ Pilates Lagos
 
-FORMÉ is a fictional premium Pilates and mindful movement studio in Lekki Phase 1, Lagos. This portfolio project pairs original campaign photography with a scroll-led movement story, an interactive class explorer, studio and instructor galleries, and a locally simulated booking journey.
+FORMÉ is a fictional premium Pilates and mindful movement studio in Lekki Phase 1, Lagos. This portfolio project pairs original campaign photography with a scroll-led movement story, an interactive class explorer, studio and instructor galleries, and a booking journey with Bachs Checkout.
 
 ## Run locally
 
@@ -15,9 +15,30 @@ Open [the local app](http://localhost:3000). Production checks use `npm run buil
 
 - **The Art of Movement** uses four matched campaign photographs in a sticky, scroll-controlled chapter with direct chapter navigation and reduced-motion support.
 - **Class finder and schedule** match goals, experience and intensity to a class, then let guests filter upcoming sessions and review a reservation. Dates use Lagos time and prices use Nigerian Naira.
-- **Membership checkout** lets visitors choose a package, select preferred weekdays and confirm a simulated purchase. Preferred days are saved with the plan on the current device. Individual sessions remain available through class booking.
-- **Local demo data** stores the latest confirmed session and newsletter email in the visitor’s browser. Reservation names and emails stay in memory for the current drawer. Enquiries only display a local confirmation.
-- **Fictional studio** details, instructors, prices and merchandise are for illustration. The WhatsApp and Instagram previews stay inside the site. There are no live messages, mailing list, payments or checkout.
+- **Membership checkout** lets visitors choose a one-time package, select preferred weekdays and pay with Bachs.
+- **Studio previews** include the merchandise gallery, social previews, enquiry form and device-local newsletter signup.
+
+## Configure Bachs Checkout
+
+Add these server environment variables to `.env.local` for development or to your Next.js hosting environment.
+
+```dotenv
+BACHS_API_KEY=sk_sandbox_your_key
+BACHS_SITE_URL=https://your-public-preview.example
+MONGODB_URI=mongodb+srv://your-atlas-connection-string
+MONGODB_DATABASE=forme
+BACHS_WEBHOOK_SECRET=your_endpoint_signing_secret
+```
+
+Use a [Bachs sandbox key](https://docs.bachs.io/integrate/sandbox) with permission to create and retrieve checkout sessions. Keep it on the server. Bachs requires a public return URL, so use a public preview deployment or an HTTPS tunnel to your local Next.js app. Open the site through that URL when testing.
+
+Use MongoDB Atlas or a MongoDB replica set because the app writes confirmed payments and transactions atomically. Customers can create an account or sign in from either checkout. Session cookies last seven days.
+
+In the Bachs Developer Portal, add `https://your-public-preview.example/api/webhooks/bachs` as a webhook destination, subscribe to `collection.succeeded`, and set `BACHS_WEBHOOK_SECRET` to that endpoint's signing secret. Use the webhook and API key from the same Bachs environment. The webhook saves verified payments when the customer closes the tab before returning. The return page also verifies payment with Bachs.
+
+The `payments` collection tracks checkout attempts and their payment status. The `transactions` collection stores one entry for each verified successful checkout. Both link to the account in `users` and store the selected booking or package, checkout reference, amount and currency. Checkout attempts from before account sign-in was added are unavailable in these collections.
+
+Bookings and packages still require manual fulfillment. Use the Bachs sandbox for the fictional studio.
 
 The site uses the existing Next.js App Router, React and TypeScript. Motion is implemented with CSS and a native scroll listener. Next Image handles delivery of the generated WebP photography.
 

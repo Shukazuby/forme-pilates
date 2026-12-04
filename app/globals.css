@@ -239,3 +239,25 @@ dialog::backdrop{background:#231a14a6}
   .membership-action{flex-direction:column;align-items:flex-end;gap:.35rem}
   .membership-action .button{min-height:44px;padding:.5rem .75rem;white-space:nowrap}
 }
+
+.checkout-password {
+  position: relative;
+  margin-bottom: .9rem;
+}
+.checkout-password label {
+  margin-bottom: 0;
+}
+.checkout-password input {
+  padding-inline-end: 3rem;
+}
+.checkout-password button {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}

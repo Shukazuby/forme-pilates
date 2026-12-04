@@ -1,0 +1,69 @@
+.page {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: #eae4d8;
+}
+
+.card {
+  width: min(100%, 35rem);
+  padding: clamp(1.5rem, 6vw, 3.5rem);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+}
+
+.card h1 {
+  font-size: clamp(2.65rem, 8vw, 4.5rem);
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+
+.card > a {
+  margin-top: 1.75rem;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  background: var(--olive);
+  color: #303722;
+  font-size: 1.35rem;
+}
+
+.intro {
+  margin: 1rem auto 0;
+  color: var(--soft);
+}
+
+.receipt {
+  margin: 1.75rem 0 0;
+  border-block: 1px solid var(--line);
+  text-align: left;
+}
+
+.receipt div {
+  display: grid;
+  gap: .2rem;
+  padding: .75rem 0;
+}
+
+.receipt div + div {
+  border-top: 1px solid var(--line);
+}
+
+.receipt dt {
+  color: var(--soft);
+  font-size: .85rem;
+}
+
+.receipt dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

@@ -3,15 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { memberships, naira } from "./content";
 
-const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const storageKey = "forme-demo-membership";
+import { weekdays } from "./checkout-details";
+import { PaymentButton } from "./payment-button";
 
 export function MembershipCheckout({ initialPlan }: { initialPlan: number }) {
   const [plan, setPlan] = useState(initialPlan);
   const [days, setDays] = useState<string[]>([]);
-  const [guest, setGuest] = useState({ name: "", email: "" });
-  const [stage, setStage] = useState<"details" | "review" | "confirmed">("details");
-  const [stored, setStored] = useState(false);
+  const [stage, setStage] = useState<"details" | "review">("details");
   const [dayError, setDayError] = useState(false);
   const [name, amount, detail] = memberships[plan];
   const preferredDays = weekdays.filter(day => days.includes(day));
@@ -32,19 +30,9 @@ export function MembershipCheckout({ initialPlan }: { initialPlan: number }) {
     setStage("review");
   }
 
-  function confirm() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ plan: name, preferredDays, amount, currency: "NGN" }));
-      setStored(true);
-    } catch {
-      setStored(false);
-    }
-    setStage("confirmed");
-  }
-
   return <>
-    <p className="eyebrow">FORMÉ memberships · Demo checkout</p>
-    <h2 id="dialog-title">{stage === "details" ? "Make it a ritual." : stage === "review" ? "Review your membership" : "Membership confirmed."}</h2>
+    <p className="eyebrow">FORMÉ memberships</p>
+    <h2 id="dialog-title">{stage === "details" ? "Make it a ritual." : "Review your membership"}</h2>
     {stage === "details" ? <form onSubmit={review}>
       <label>Membership plan
         <select value={plan} onChange={event => setPlan(Number(event.target.value))}>
@@ -63,23 +51,18 @@ export function MembershipCheckout({ initialPlan }: { initialPlan: number }) {
         </div>
         {dayError && <p className="form-note" id="membership-day-error" role="alert">Choose at least one preferred day.</p>}
       </fieldset>
-      <label>Your name<input autoComplete="name" required value={guest.name} onChange={event => setGuest({ ...guest, name: event.target.value })} /></label>
-      <label>Email address<input autoComplete="email" type="email" required value={guest.email} onChange={event => setGuest({ ...guest, email: event.target.value })} /></label>
-      <div className="checkout-total"><span>Demo total</span><strong>{total}</strong></div>
+      <div className="checkout-total"><span>Total</span><strong>{total}</strong></div>
       <button className="button dark" type="submit">Review checkout</button>
     </form> : <>
-      <div className="receipt" role={stage === "confirmed" ? "status" : undefined}>
-        {stage === "confirmed" && <p>{stored ? "Your demo membership and preferred days were saved on this device." : "Your demo membership is confirmed for this visit."}</p>}
+      <div className="receipt">
         <h3>{name}</h3>
         <p><strong>Preferred days</strong><br />{preferredDays.join(", ")}</p>
-        <p>{guest.name}<br />{guest.email}</p>
-        <div className="checkout-total"><span>Demo total</span><strong>{total}</strong></div>
+        <div className="checkout-total"><span>Total</span><strong>{total}</strong></div>
       </div>
-      <p className="form-note">{stage === "review" ? "This is a demo. No payment will be collected." : "No payment was collected."}</p>
-      {stage === "review" && <div className="actions">
-        <button className="button dark" onClick={confirm}>Confirm demo checkout</button>
+      <div className="actions">
+        <PaymentButton order={{ kind: "membership", plan, preferredDays }} />
         <button className="text-button" onClick={() => setStage("details")}>Edit details</button>
-      </div>}
+      </div>
     </>}
   </>;
 }
