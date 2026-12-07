@@ -1,0 +1,382 @@
+.page {
+  min-height: 100svh;
+  background: #f3eee5;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem max(1rem, calc((100% - 75rem) / 2));
+  border-bottom: 1px solid var(--line);
+}
+
+.studioLink {
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.studioLink:hover,
+.shortcuts a:hover {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.content {
+  width: min(75rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: clamp(1rem, 4vw, 3rem) 4rem;
+}
+
+.hero,
+.signIn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.hero {
+  color: #fff8eb;
+  background: #353b2d;
+}
+
+.heroPhoto {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 18rem;
+}
+
+.heroPhoto,
+.signInPhoto {
+  position: relative;
+  background: #786c57;
+}
+
+.heroPhoto img,
+.signInPhoto img {
+  object-fit: cover;
+}
+
+.heroPhoto img {
+  object-position: 65% center;
+}
+
+.welcome {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.welcome h1,
+.signInBody h1,
+.status h1 {
+  font-size: clamp(3.2rem, 7vw, 6.5rem);
+  letter-spacing: -.065em;
+}
+
+.welcome :global(.button) {
+  gap: .8rem;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+
+.sidebar {
+  align-self: start;
+  font-size: .88rem;
+}
+
+.shortcuts {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.shortcuts a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 650;
+}
+
+.profile {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+  margin-top: 1.25rem;
+  padding: 1.15rem;
+  background: #e6e5d6;
+  overflow-wrap: anywhere;
+}
+
+.profile h2 {
+  font-family: var(--sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: .25rem;
+}
+
+.profile p,
+.sectionNote,
+.orderName span,
+.upcoming p {
+  color: var(--soft);
+}
+
+.mainColumn {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.section {
+  scroll-margin-top: 1rem;
+}
+
+.section h2 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  letter-spacing: -.055em;
+  margin-bottom: .7rem;
+}
+
+.sectionNote {
+  margin-bottom: 1rem;
+  font-size: .9rem;
+}
+
+.upcoming,
+.history {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.upcoming {
+  display: grid;
+  gap: .65rem;
+}
+
+.upcoming > li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: .8rem;
+  background: #fbf8f1;
+  border: 1px solid var(--line);
+}
+
+.date {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 4rem;
+  background: #e6e5d6;
+  color: #353b2d;
+  text-transform: uppercase;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+
+.date strong {
+  font: 1.85rem/1 var(--serif);
+}
+
+.upcoming h3 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -.025em;
+}
+
+.upcoming p {
+  margin-top: .25rem;
+  font-size: .85rem;
+}
+
+.empty {
+  display: grid;
+  gap: .65rem;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  background: #fbf8f1;
+}
+
+.history > li {
+  border-top: 1px solid var(--line);
+}
+
+.history > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.history summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .8rem .25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.history summary::-webkit-details-marker {
+  display: none;
+}
+
+.history summary::after {
+  content: "";
+  width: .48rem;
+  height: .48rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  margin: 0 .35rem .25rem;
+}
+
+.history details[open] summary::after {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+
+.orderName {
+  display: grid;
+  gap: .1rem;
+  overflow-wrap: anywhere;
+}
+
+.orderName span,
+.orderDetails,
+.amount {
+  font-size: .85rem;
+}
+
+.orderDetails {
+  padding: 0 .25rem .8rem;
+}
+
+.orderDetails ul {
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+.signIn {
+  width: min(62rem, 100%);
+  margin-inline: auto;
+  background: #fbf8f1;
+  border: 1px solid var(--line);
+}
+
+.signInPhoto {
+  min-height: 32rem;
+}
+
+.signInPhoto img {
+  object-position: center 40%;
+}
+
+.signInBody {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+.signInBody h1 {
+  margin-bottom: 1.15rem;
+}
+
+.signInBody form,
+.signInBody label {
+  display: grid;
+  gap: .35rem;
+}
+
+.signInBody form {
+  gap: .8rem;
+}
+
+.signInBody label {
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.signInBody input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .55rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.signInBody :global(.checkout-password) input {
+  padding-right: 3rem;
+}
+
+.status p {
+  margin-top: .8rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .hero,
+  .signIn,
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heroPhoto {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 10rem;
+    aspect-ratio: 2.4;
+  }
+
+  .signInPhoto {
+    min-height: 0;
+    aspect-ratio: 2.6;
+  }
+
+  .sidebar {
+    display: contents;
+  }
+
+  .profile {
+    margin-top: 0;
+    order: 1;
+  }
+
+  .shortcuts {
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+  }
+}

@@ -1,9 +1,28 @@
+import { allowRequest, clientKey, rateLimited, readJson, RequestBodyError } from "../../request-security";
 import { currentUser, hashToken } from "../../auth";
 import { payments } from "../../payment/records";
-import { weekdays } from "../../checkout-details";
+import { maxBookingSessions, weekdays } from "../../checkout-details";
 import { classes, memberships } from "../../content";
 import { lagosToday, timetable, weekdayTimes, weekendTimes } from "../../schedule";
 import { bachsRequest, getBachsConfig } from "../../payment/bachs";
+
+function resolveSession(selection: unknown, now: number) {
+  if (!selection || typeof selection !== "object") return null;
+  const { date, slot } = selection as Record<string, unknown>;
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      typeof slot !== "number" || !Number.isInteger(slot) || slot < 0 || slot >= weekdayTimes.length) return null;
+
+  const selected = new Date(date);
+  if (!Number.isFinite(selected.getTime()) || selected.toISOString().slice(0, 10) !== date ||
+      selected.getTime() < lagosToday()) return null;
+
+  const weekday = selected.getUTCDay();
+  const time = (weekday === 0 || weekday === 6 ? weekendTimes : weekdayTimes)[slot];
+  if (Date.parse(`${date}T${time}:00+01:00`) <= now) return null;
+
+  const course = classes[timetable[(weekday + 6) % 7][slot]];
+  return { price: course.price, session: { item: course.name, date, time_wat: time } };
+}
 
 function resolveOrder(input: Record<string, unknown>) {
   if (input.kind === "membership") {
@@ -22,24 +41,35 @@ function resolveOrder(input: Record<string, unknown>) {
   }
 
   if (input.kind !== "booking") return null;
-  const { date, slot } = input;
-  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      typeof slot !== "number" || !Number.isInteger(slot) || slot < 0 || slot > 2) return null;
+  const selections = input.sessions === undefined ? [input] : input.sessions;
+  if (!Array.isArray(selections) || !selections.length || selections.length > maxBookingSessions) return null;
 
-  const selected = new Date(date);
-  if (!Number.isFinite(selected.getTime()) || selected.toISOString().slice(0, 10) !== date ||
-      selected.getTime() < lagosToday()) return null;
-
-  const weekday = selected.getUTCDay();
-  const time = (weekday === 0 || weekday === 6 ? weekendTimes : weekdayTimes)[slot];
-  if (Date.parse(`${date}T${time}:00+01:00`) <= Date.now()) return null;
-
-  const course = classes[timetable[(weekday + 6) % 7][slot]];
-  return { amount: course.price, metadata: { kind: "booking", item: course.name, date, time_wat: time } };
+  const now = Date.now();
+  const booked = [];
+  const seen = new Set<string>();
+  let amount = 0;
+  for (const selection of selections) {
+    const resolved = resolveSession(selection, now);
+    if (!resolved) return null;
+    const key = `${resolved.session.date}T${resolved.session.time_wat}`;
+    if (seen.has(key)) return null;
+    seen.add(key);
+    booked.push(resolved.session);
+    amount += resolved.price;
+  }
+  booked.sort((a, b) => a.date.localeCompare(b.date) || a.time_wat.localeCompare(b.time_wat));
+  if (booked.length === 1) return { amount, metadata: { kind: "booking", ...booked[0] } };
+  return { amount, metadata: { kind: "booking", item: `${booked.length} Pilates classes` }, sessions: booked };
 }
 
 export async function POST(request: Request) {
-  const input = await request.json().catch(() => null);
+  let input;
+  try {
+    input = await readJson(request);
+  } catch (error) {
+    if (error instanceof RequestBodyError) return Response.json({ error: error.message }, { status: error.status });
+    return Response.json({ error: "Invalid request." }, { status: 400 });
+  }
   if (typeof input?.attempt !== "string" || !/^[a-f0-9-]{36}$/.test(input.attempt)) {
     return Response.json({ error: "Invalid checkout request." }, { status: 400 });
   }
@@ -53,7 +83,7 @@ export async function POST(request: Request) {
   if (!user) return Response.json({ error: "Sign in to continue to checkout." }, { status: 401 });
 
   const order = resolveOrder(input);
-  if (!order) return Response.json({ error: "Please review your plan or select an available session." }, { status: 400 });
+  if (!order) return Response.json({ error: "Please review your plan or select available classes and times." }, { status: 400 });
 
   const config = getBachsConfig();
   const siteUrl = process.env.BACHS_SITE_URL ?? "";
@@ -63,26 +93,26 @@ export async function POST(request: Request) {
   }
   if (!site || !["http:", "https:"].includes(site.protocol) || site.username || site.password ||
       ["localhost", "127.0.0.1", "[::1]"].includes(site.hostname)) {
-    console.error("Bachs checkout requires a public BACHS_SITE_URL.");
-    const error = process.env.NODE_ENV === "development"
-      ? "Set BACHS_SITE_URL to your public site or HTTPS tunnel URL to open Bachs checkout."
-      : "Payments are currently unavailable.";
-    return Response.json({ error }, { status: 503 });
+    console.error("Set BACHS_SITE_URL to the public site or HTTPS tunnel URL to enable checkout.");
+    return Response.json({ error: "Payments are currently unavailable." }, { status: 503 });
   }
 
   try {
+    if (!await allowRequest("checkout-client", clientKey(request), 40, 300) ||
+        !await allowRequest("checkout-account", user._id, 10, 300)) return rateLimited();
     const sandbox = config.key.startsWith("sk_sandbox_");
     const reference = `forme-${hashToken(`${user._id}:${sandbox}:${input.attempt}`)}`;
     const customer = { name: user.name, email: user.email };
     const amount = order.amount.toFixed(2);
+    const savedOrder = order.sessions ? { ...order.metadata, sessions: order.sessions } : order.metadata;
     const payment = await payments().findOneAndUpdate({ _id: reference }, {
       $setOnInsert: {
-        userId: user._id, customer, order: order.metadata, amount, currency: "NGN",
+        userId: user._id, customer, order: savedOrder, amount, currency: "NGN",
         sandbox, status: "pending", createdAt: new Date(),
       },
     }, { upsert: true, returnDocument: "after" });
     if (!payment || payment.status === "succeeded" || payment.amount !== amount ||
-        JSON.stringify(payment.order) !== JSON.stringify(order.metadata)) {
+        JSON.stringify(payment.order) !== JSON.stringify(savedOrder)) {
       return Response.json({ error: "This checkout attempt has already been used." }, { status: 409 });
     }
     const response = await bachsRequest(config, "/checkout-sessions", {
@@ -110,5 +140,5 @@ export async function POST(request: Request) {
   } catch {
     console.error("Bachs checkout could not be opened");
   }
-  return Response.json({ error: "Could not open Bachs checkout. Please try again." }, { status: 502 });
+  return Response.json({ error: "Could not open checkout. Please try again." }, { status: 502 });
 }

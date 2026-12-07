@@ -1,6 +1,6 @@
 # FORMÉ Pilates Lagos
 
-FORMÉ is a fictional premium Pilates and mindful movement studio in Lekki Phase 1, Lagos. This portfolio project pairs original campaign photography with a scroll-led movement story, an interactive class explorer, studio and instructor galleries, and a booking journey with Bachs Checkout.
+The FORMÉ Pilates website presents the Lekki Phase 1 studio, class schedule, membership packages and studio collection. Customers can book classes and purchase memberships through Bachs Checkout.
 
 ## Run locally
 
@@ -11,12 +11,12 @@ npm run dev
 
 Open [the local app](http://localhost:3000). Production checks use `npm run build` and `npm run start`.
 
-## What the demo does
+## Website features
 
 - **The Art of Movement** uses four matched campaign photographs in a sticky, scroll-controlled chapter with direct chapter navigation and reduced-motion support.
 - **Class finder and schedule** match goals, experience and intensity to a class, then let guests filter upcoming sessions and review a reservation. Dates use Lagos time and prices use Nigerian Naira.
 - **Membership checkout** lets visitors choose a one-time package, select preferred weekdays and pay with Bachs.
-- **Studio previews** include the merchandise gallery, social previews, enquiry form and device-local newsletter signup.
+- **Studio journal and collection** showcase the studio, movement photography and FORMÉ Essentials.
 
 ## Configure Bachs Checkout
 
@@ -28,17 +28,24 @@ BACHS_SITE_URL=https://your-public-preview.example
 MONGODB_URI=mongodb+srv://your-atlas-connection-string
 MONGODB_DATABASE=forme
 BACHS_WEBHOOK_SECRET=your_endpoint_signing_secret
+RESEND_API_KEY=your_resend_sending_key
+AUTH_EMAIL_FROM="FORMÉ Pilates <accounts@your-verified-domain.example>"
+TRUSTED_CLIENT_IP_HEADER=
 ```
 
 Use a [Bachs sandbox key](https://docs.bachs.io/integrate/sandbox) with permission to create and retrieve checkout sessions. Keep it on the server. Bachs requires a public return URL, so use a public preview deployment or an HTTPS tunnel to your local Next.js app. Open the site through that URL when testing.
 
-Use MongoDB Atlas or a MongoDB replica set because the app writes confirmed payments and transactions atomically. Customers can create an account or sign in from either checkout. Session cookies last seven days.
+Use MongoDB Atlas or a MongoDB replica set because the app writes confirmed payments and transactions atomically. Customers can create an account or sign in from either checkout. New accounts and existing accounts without a verified email must enter the code sent by Resend before checking out. Configure a sending API key and an address on a [Resend-verified domain](https://resend.com/docs/dashboard/domains/introduction). Codes expire after 10 minutes. Sessions last 12 hours and signing out revokes the current session. Sessions created before email verification was added must sign in again.
 
 In the Bachs Developer Portal, add `https://your-public-preview.example/api/webhooks/bachs` as a webhook destination, subscribe to `collection.succeeded`, and set `BACHS_WEBHOOK_SECRET` to that endpoint's signing secret. Use the webhook and API key from the same Bachs environment. The webhook saves verified payments when the customer closes the tab before returning. The return page also verifies payment with Bachs.
 
 The `payments` collection tracks checkout attempts and their payment status. The `transactions` collection stores one entry for each verified successful checkout. Both link to the account in `users` and store the selected booking or package, checkout reference, amount and currency. Checkout attempts from before account sign-in was added are unavailable in these collections.
 
-Bookings and packages still require manual fulfillment. Use the Bachs sandbox for the fictional studio.
+For public deployments, configure `TRUSTED_CLIENT_IP_HEADER` to a single-IP header that your proxy overwrites and that clients cannot set directly. Requests without a trusted IP share a fallback rate-limit bucket. The app enforces an 8 KiB limit for auth and checkout JSON and a 128 KiB limit for Bachs webhook bodies. Apply corresponding limits and rate controls at your hosting proxy so oversized requests can be rejected before reaching Next.js.
+
+Both the webhook and the receipt reconcile confirmed charges against the amount and currency of the original order. Review historical records created before this check if you used live payments.
+
+Bookings and packages still require manual fulfillment. Use the Bachs sandbox to test checkout before switching to live credentials.
 
 The site uses the existing Next.js App Router, React and TypeScript. Motion is implemented with CSS and a native scroll listener. Next Image handles delivery of the generated WebP photography.
 

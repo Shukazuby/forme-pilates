@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getBachsConfig } from "../../../payment/bachs";
+import { readBody, RequestBodyError } from "../../../request-security";
 import { payments, recordPayment } from "../../../payment/records";
 
 function validSignature(headers: Headers, body: Buffer, secret: string) {
@@ -23,7 +24,12 @@ export async function POST(request: Request) {
   const config = getBachsConfig();
   if (!secret || !config) return new Response(null, { status: 503 });
 
-  const body = Buffer.from(await request.arrayBuffer());
+  let body: Buffer;
+  try {
+    body = await readBody(request, 128 * 1024);
+  } catch (error) {
+    return new Response(null, { status: error instanceof RequestBodyError ? error.status : 400 });
+  }
   if (!validSignature(request.headers, body, secret)) return new Response(null, { status: 400 });
 
   let event;
@@ -42,7 +48,10 @@ export async function POST(request: Request) {
   try {
     const payment = await payments().findOne({ _id: data.reference });
     if (!payment || payment.sandbox !== config.key.startsWith("sk_sandbox_")) return new Response(null, { status: 204 });
-    await recordPayment(payment, data.checkout_id, data.charge_id, data.amount, data.currency);
+    if (!await recordPayment(payment, data.checkout_id, data.charge_id, data.amount, data.currency)) {
+      console.error("Bachs webhook payment does not match the order", payment._id);
+      return new Response(null, { status: 400 });
+    }
     return new Response(null, { status: 204 });
   } catch {
     return new Response(null, { status: 503 });

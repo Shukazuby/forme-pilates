@@ -1,10 +1,12 @@
 import { database } from "../db";
 
+export type BookedSession = { item: string; date: string; time_wat: string };
+
 export type Payment = {
   _id: string;
   userId: string;
   customer: { name: string; email: string };
-  order: { kind: string; item: string; preferred_days?: string; date?: string; time_wat?: string };
+  order: { kind: string; item: string; preferred_days?: string; date?: string; time_wat?: string; sessions?: BookedSession[] };
   amount: string;
   currency: string;
   sandbox: boolean;
@@ -21,11 +23,16 @@ export function payments() {
   return database().db.collection<Payment>("payments");
 }
 
+export function matchesPaymentTotal(payment: Payment, amount: unknown, currency: unknown) {
+  const decimal = (value: unknown) => typeof value === "string" && /^\d{1,20}(\.\d{1,2})?$/.test(value)
+    ? BigInt(value.replace(/\..*$/, "")) * BigInt(100) + BigInt((value.split(".")[1] ?? "").padEnd(2, "0"))
+    : null;
+  const expected = decimal(payment.amount);
+  return currency === payment.currency && expected !== null && expected > BigInt(0) && decimal(amount) === expected;
+}
+
 export async function recordPayment(payment: Payment, checkoutId: string, chargeId: string, amount: string, currency: string) {
-  if (payment.checkoutId !== checkoutId || !/^\d+(\.\d+)?$/.test(amount) ||
-      !Number.isFinite(Number(amount)) || Number(amount) <= 0 || !/^[A-Z]{3}$/.test(currency)) {
-    throw new Error("Invalid Bachs payment details");
-  }
+  if (payment.checkoutId !== checkoutId || !matchesPaymentTotal(payment, amount, currency)) return false;
 
   const { client, db } = database();
   const details = { chargeId, paidAmount: amount, paidCurrency: currency, status: "succeeded" as const, verifiedAt: new Date() };
@@ -39,4 +46,5 @@ export async function recordPayment(payment: Payment, checkoutId: string, charge
       await db.collection<Payment>("transactions").insertOne({ ...payment, ...details }, { session });
     }
   }));
+  return true;
 }

@@ -1,0 +1,8 @@
+default_permissions = "forme-no-env"
+
+[permissions.forme-no-env]
+description = "Workspace access with the FORMÉ .env file denied."
+extends = ":workspace"
+
+[permissions.forme-no-env.filesystem]
+"/Users/shukazuby/Desktop/screen/CyphoriaTech/Portfolio Projects/FORME Pilates Web/.env" = "deny"

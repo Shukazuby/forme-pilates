@@ -261,3 +261,6 @@ dialog::backdrop{background:#231a14a6}
   border: 0;
   background: transparent;
 }
+
+.booking-selection{display:grid;gap:.6rem;list-style:none;padding:0;margin:0 0 .8rem}
+.booking-selection li + li{border-top:1px solid var(--line);padding-top:.6rem}

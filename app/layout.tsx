@@ -3,10 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "FORMÉ Pilates Lagos | Find strength in softness",
-  description: "Explore reformer Pilates in Lekki, mat classes and private Pilates sessions at FORMÉ, a fictional boutique movement studio in Lagos, Nigeria.",
+  description: "Explore reformer Pilates in Lekki, mat classes and private Pilates sessions at FORMÉ, a boutique Pilates and movement studio in Lagos, Nigeria.",
   openGraph: {
     title: "FORMÉ Pilates Lagos",
-    description: "Find strength in softness. A boutique Pilates studio concept in Lekki Phase 1.",
+    description: "Find strength in softness. Reformer Pilates, mat classes and private sessions in Lekki Phase 1.",
     type: "website",
     locale: "en_NG",
   },

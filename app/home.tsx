@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { AccountSignOut } from "./account-sign-out";
 import { Booking } from "./booking";
 import { MembershipCheckout } from "./membership-checkout";
 import { classes, instructors, memberships, naira, principles, products, studio } from "./content";
@@ -9,7 +11,7 @@ import { HeroPhoto, Photo } from "./photo";
 const nav = [["The Studio", "studio"], ["Classes", "classes"], ["Memberships", "memberships"], ["Visit", "visit"]];
 const pad = (index: number) => String(index + 1).padStart(2, "0");
 
-type Overlay = { kind: "booking" | "product" | "membership"; index: number } | { kind: "contact" | "instagram" };
+type Overlay = { kind: "booking" | "product" | "membership"; index: number };
 
 function Modal({ children, close }: { children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -123,32 +125,6 @@ function Finder({ book }: { book: (index: number) => void }) {
   </section>;
 }
 
-function LocalForm({ contact = false }: { contact?: boolean }) {
-  const [status, setStatus] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    if (contact) {
-      setStatus("Demo enquiry received. Your message stayed on this page.");
-    } else {
-      try {
-        localStorage.setItem("forme-demo-newsletter", String(data.get("email")));
-        setStatus("You’re on the demo list for this device.");
-      } catch {
-        setStatus("This browser has disabled local storage.");
-      }
-    }
-    event.currentTarget.reset();
-  }
-  return <form className={contact ? "" : "newsletter-form"} onSubmit={submit}>
-    {contact && <label>Name<input required autoComplete="name" name="name" /></label>}
-    <label>Email address<input type="email" name="email" autoComplete="email" placeholder="you@example.com" required /></label>
-    {contact && <label>Message<textarea required name="message" rows={4} /></label>}
-    <button className={contact ? "button dark" : "button light"}>{contact ? "Submit demo enquiry" : "Join the list"}</button>
-    <p className="form-note" role="status">{status}</p>
-  </form>;
-}
-
 export function Home() {
   const [classIndex, setClassIndex] = useState(0);
   const [studioIndex, setStudioIndex] = useState(0);
@@ -186,6 +162,7 @@ export function Home() {
       <button className="mobile-menu" aria-expanded={menu} aria-controls="site-nav" onClick={() => setMenu(!menu)}>{menu ? "Close" : "Menu"}</button>
       <nav id="site-nav" aria-label="Main navigation" className={menu ? "open" : ""}>
         {nav.map(([name, id]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{name}</a>)}
+        <Link href="/account" prefetch={false} onClick={() => setMenu(false)}>My account</Link>
       </nav>
       <button className="button light header-book" onClick={() => book()}>Book a class</button>
     </header>
@@ -285,22 +262,21 @@ export function Home() {
       </section>
 
       <section className="visit wrap" id="visit">
-        <div><p className="eyebrow">Your first visit</p><h2>See you in <em>Lekki.</em></h2><address>Lekki Phase 1, Lagos, Nigeria<br />hello@forme-pilates.example</address><p>Monday–Friday · 07:00–20:00 WAT<br />Saturday–Sunday · 07:00–18:00 WAT</p><p className="form-note">Fictional studio and contact details.</p>
-          <div className="actions"><button className="button dark" onClick={() => setOverlay({ kind: "contact" })}>WhatsApp enquiry</button><button className="text-button" onClick={() => setOverlay({ kind: "instagram" })}>Instagram</button></div>
+        <div><p className="eyebrow">Your first visit</p><h2>See you in <em>Lekki.</em></h2><address>Lekki Phase 1, Lagos, Nigeria</address><p>Monday–Friday · 07:00–20:00 WAT<br />Saturday–Sunday · 07:00–18:00 WAT</p>
+          <div className="actions"><button className="button dark" onClick={() => book()}>View class schedule</button><a className="underlink" href="#journal">Studio journal</a></div>
         </div>
         <div className="faq"><h3>Before you arrive</h3>
           <details><summary>I’ve never done Pilates. Where do I start?</summary><p>Book The Foundation for a slower introduction to the reformer, basic positions and studio cues.</p></details>
           <details><summary>What should I bring?</summary><p>Wear comfortable activewear and bring water and grip socks. A pair is available at the studio if you forget yours.</p></details>
           <details><summary>When should I arrive?</summary><p>Come 10 minutes early to check in, use the locker room and let your instructor know about any movement preferences.</p></details>
           <details><summary>What is the studio etiquette?</summary><p>Silence your phone, give your neighbours room and wipe down your equipment after class. Ask before taking photos.</p></details>
-          <details><summary>Is there parking?</summary><p>For this studio concept, a small on-site drop-off area is planned. Allow a little extra time for Lekki traffic.</p></details>
         </div>
       </section>
     </main>
     <footer className="footer">
-      <div className="wrap"><div className="footer-top"><div><p className="eyebrow">The FORMÉ letter</p><h2>Studio notes.</h2><p>Class news, studio rituals and a little room to breathe.</p></div><LocalForm /></div>
+      <div className="wrap"><div className="footer-top"><div><h2>Make time for movement.</h2></div><div className="actions"><a className="button light" href="#memberships">Explore memberships</a></div></div>
       <div className="footer-brand"><a href="#top" aria-label="FORMÉ Pilates, back to top">FORMÉ</a><span>PILATES<br />LEKKI, LAGOS</span></div>
-      <div className="footer-bottom"><span>© FORMÉ Pilates · Fictional studio concept</span><a href="#top">Back to top</a></div></div>
+      <div className="footer-bottom"><span>© FORMÉ Pilates</span><AccountSignOut /><a href="#top">Back to top</a></div></div>
     </footer>
     <button className="button dark mobile-book" onClick={() => book()}>Book a class</button>
     {overlay && <Modal close={() => setOverlay(null)}>
@@ -308,10 +284,8 @@ export function Home() {
       {overlay.kind === "membership" && <MembershipCheckout initialPlan={overlay.index} />}
       {overlay.kind === "product" && product && <>
         <div className="photo drawer-product"><Photo asset={`products-${overlay.index + 1}`} alt={product[0]} sizes="480px" /></div>
-        <p className="eyebrow">FORMÉ Essentials</p><h2 id="dialog-title">{product[0]}</h2><p>{product[2]}</p><p className="class-price">{naira(product[1])}</p><p className="form-note">Fictional studio collection.</p>
+        <p className="eyebrow">FORMÉ Essentials</p><h2 id="dialog-title">{product[0]}</h2><p>{product[2]}</p><p className="class-price">{naira(product[1])}</p>
       </>}
-      {overlay.kind === "contact" && <><p className="eyebrow">Contact the studio</p><h2 id="dialog-title">WhatsApp enquiry</h2><p>Try the studio enquiry form below. This fictional studio has a demo inbox.</p><LocalForm contact /></>}
-      {overlay.kind === "instagram" && <><p className="eyebrow">From the studio</p><h2 id="dialog-title">FORMÉ on Instagram</h2><p>Browse the campaign photography in our studio journal.</p><a className="button dark" href="#journal" onClick={() => setOverlay(null)}>Open studio journal</a></>}
     </Modal>}
   </>;
 }
